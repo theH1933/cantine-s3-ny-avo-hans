@@ -5,9 +5,9 @@
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
 | Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant B | RABEARISOA Querido Alejandrino Hans | ETU004995 | theH1933 |
 
-Adresse du dépôt public : 
+Adresse du dépôt public : https://github.com/theH1933/Exam-20261218.git
 
 ---
 
