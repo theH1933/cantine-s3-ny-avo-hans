@@ -85,12 +85,123 @@ Flight::route('POST /reserver', function () {
             $message = 'R1 : le menu sélectionné n’existe pas.';
             $type = 'erreur';
 
-        } else {
+        }  else {
 
-            $message = 'R1 : les saisies sont correctes.';
-            $type = 'succes';
+            // R2 : vérifier le format et l'existence des dates
+            $debut = DateTime::createFromFormat('!Y-m-d', $date_debut);
+            $fin = DateTime::createFromFormat('!Y-m-d', $date_fin);
 
+            if (
+                $debut === false ||
+                $debut->format('Y-m-d') !== $date_debut ||
+                $fin === false ||
+                $fin->format('Y-m-d') !== $date_fin
+            ) {
+
+                $message = 'R2 : les dates doivent être valides au format AAAA-MM-JJ.';
+                $type = 'erreur';
+
+            }
+
+            // R2 : vérifier que la date de fin n'est pas avant le début
+            elseif ($debut->diff($fin)->format('%r%a') < 0) {
+
+                $message = 'R2 : la date de fin doit être supérieure ou égale à la date de début.';
+                $type = 'erreur';
+
+            }
+
+            // R2 : vérifier que la durée ne dépasse pas 5 jours
+            elseif ((int) $debut->diff($fin)->format('%r%a') + 1 > 5) {
+
+                $message = 'R2 : la réservation ne peut pas dépasser 5 jours.';
+                $type = 'erreur';
+
+            } else {
+    // R3 : vérifier que la réservation commence au moins 2 jours après dateJour
+
+            $jourMinimum = DateTime::createFromFormat('!Y-m-d', $dateJour);
+
+            if ($jourMinimum === false || $jourMinimum->format('Y-m-d') !== $dateJour) {
+                $message = "La date du jour est invalide.";
+                $type = "erreur";
+            } else {
+                // Ajouter 2 jours à dateJour
+                $jourMinimum->modify('+2 days');
+
+                if ($debut < $jourMinimum) {
+                    $message = "R3 : la réservation doit commencer au moins 2 jours après la date du jour.";
+                    $type = "erreur";
+                } else {
+                    // R4 : vérifier les places disponibles
+
+                    // On commence par le premier jour demandé
+                    $jour = clone $debut;
+
+                    // On vérifie chaque jour de la réservation
+                    while ($jour <= $fin) {
+
+                        // Transformer la date en texte
+                        $date = $jour->format('Y-m-d');
+
+                        // Calculer les couverts déjà réservés pour ce jour
+                        $requete = $pdo->prepare(
+                            "SELECT COALESCE(SUM(couverts), 0)
+                            FROM reservations
+                            WHERE statut = 'confirmee'
+                            AND date_debut <= :date
+                            AND date_fin >= :date"
+                        );
+
+                        $requete->execute([
+                            ':date' => $date
+                        ]);
+
+                        $couvertsReserves = (int) $requete->fetchColumn();
+
+                        // Ajouter les couverts de la nouvelle réservation
+                        $total = $couvertsReserves + (int) $couverts;
+
+                        // Vérifier si la capacité de 120 est dépassée
+                        if ($total > 120) {
+                            $message = "R4 : il n'y a pas assez de places pour le jour " . $date;
+                            $type = "erreur";
+                            break;
+                        }
+
+                        // Passer au jour suivant
+                        $jour->modify('+1 day');
+                    }
+
+                    // Si aucun jour ne dépasse la capacité, enregistrer la réservation
+                    if ($message === null) {
+
+                        $requete = $pdo->prepare(
+                            "INSERT INTO reservations
+                            (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+                            VALUES
+                            (:client, :menu, :couverts, :date_debut, :date_fin, 0, 'confirmee', :date_reservation)"
+                        );
+
+                        $requete->execute([
+                            ':client' => $client,
+                            ':menu' => $menu,
+                            ':couverts' => (int) $couverts,
+                            ':date_debut' => $date_debut,
+                            ':date_fin' => $date_fin,
+                            ':date_reservation' => $dateJour
+                        ]);
+
+                        $message = "Réservation enregistrée avec succès !";
+                        $type = "succes";
+                    }
+                }
+            }
         }
+        }
+
+        
+
     }
 
     Flight::render('accueil', [
