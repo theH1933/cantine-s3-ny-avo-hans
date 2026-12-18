@@ -12,7 +12,7 @@ Une ligne par demande.
 
 | N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |
 |---|---|---|---|---|---|---|
-| 1 | | | | | | |
+| 1 | 18-12-2026| chatgpt| comment verifier le nombre de couverts et comment optimiser la verification du nom client | gardee (parce que ca c est optiminser) | oui | post/reserver |
 | 2 | | | | | | |
 
 ## Bilan personnel
