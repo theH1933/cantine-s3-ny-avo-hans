@@ -4,7 +4,7 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
+| Étudiant A | ANDRIATAHINA Fiderana Ny Avo Josephson Rajaonasivony | ETU5005 | Ny-avo-020407 |
 | Étudiant B | RABEARISOA Querido Alejandrino Hans | ETU004995 | theH1933 |
 
 Adresse du dépôt public : https://github.com/theH1933/Exam-20261218.git
@@ -88,12 +88,12 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. Les contrôles navigateur sont côté client, donc contournables (HTML modifié, JS désactivé, requête POST directe). Le formulaire est volontairement en texte libre (views/accueil.php:79-98) pour accepter des valeurs fausses (abc, 10/04/2026, etc.), et la validation fait foi côté serveur en PHP (public/index.php:56-119 pour R1/R2). Sans contrôle serveur, des données invalides pourraient être enregistrées.
-2. Elle est appliquée dans la vérification R4, jour par jour (public/index.php:142-174) : la requête ne somme que les réservations confirmées qui couvrent le jour testé (WHERE statut = 'confirmee' AND date_debut <= :date AND date_fin >= :date, public/index.php:148-160), puis compare couvertsReserves + couvertsDemandes <= 120 (166-170). Si on l’oubliait (en retirant statut = 'confirmee'), une réservation annulée serait comptée comme occupée ; avec les données de démo, la n°4 (Rasoa Hanta, 50 couverts, annulée, 10-11/03) bloquerait à tort des demandes (ex. N1-22 : 80 + 50 + 40 = 170), et Mme Hanta refuserait des clients alors qu’il reste des places.
-3. L’ordre fixe est imposé par la chaîne if/elseif/else de POST /reserver (public/index.php:56-205) : R1 → R2 → R3 → R4. Le premier échec arrête la suite, donc un seul refus s’affiche et on évite des tests inutiles sur des données déjà invalides. Exemple : client="", menu="classique", couverts="20", date_debut="2026-04-12", date_fin="2026-04-11" viole R1 (nom vide) et R2 (fin avant début) ; le code s’arrête à R1 (56-64) et affiche uniquement « R1 : le nom du client... ».
+1. Les contrôles du navigateur peuvent être contournés. Il faut donc vérifier les saisies en PHP, côté serveur.
+2. R4 compte uniquement les réservations confirmées. Sinon, les réservations annulées bloqueraient des places à tort.
+3. L’ordre R1 → R2 → R3 → R4 garantit qu’un seul message s’affiche : celui de la première règle non respectée. Par exemple, un nom vide et une date de fin avant le début donnent un refus R1.
 
 ### Niveau 2
 
-1. 
-2. 
-3. 
+1. On garde l'argent en entiers pour éviter les imprécisions des nombres flottants : en PHP, `0.1 + 0.2 == 0.3` vaut `false`. Les Ariary restent exacts et les pourcentages sont calculés avec `intdiv`.
+2. On conserve la ligne en passant son statut à `annulee`. La supprimer ferait perdre l'historique de la réservation et les informations d'annulation, notamment sa date et le remboursement effectué.
+3. Passer la date du jour en paramètre rend les essais reproductibles, quelle que soit la date réelle du serveur. Cela permet aussi de tester facilement les limites (par exemple 2, 3 ou 7 jours avant le repas) sans attendre.
