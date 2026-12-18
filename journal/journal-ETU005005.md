@@ -15,8 +15,12 @@ Une ligne par tâche (ou par correction importante).
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
 | 18-12-2926 | journal | journal | | tout marche|
-| 18-12-2926 | fonction R1, R2, R3, R4 | les fonction de verification R1, R2, R3, R4 | resevartion enregistre avec succes, R2: la resevation ne peut pas depasser 5 jour, R3 : la réservation doit commencer au moins 2 jours après la date du jour., R4 : il n'y a pas assez de places pour le jour | |
+| 18-12-2926 | fonction R1, R2, R3, R4 | les fonction de verification R1, R2, R3, R4 | resevartion enregistre avec succes, R2: la resevation ne peut pas depasser 5 jour, R3 : la réservation doit commencer au moins 2 jours après la date du jour., R4 : il n'y a pas assez de places pour le jour | B |
+| 18-12-2926| fonction calculerMontant() | montant | client « Rakoto » ; menu zebu ; couverts « 10 » ; du « 2026-04-13 » au « 2026-04-14 » | B |
 | | | | | |
+| | | | | |
+| | | | | |
+
 
 ## Difficultés rencontrées
 

@@ -71,7 +71,7 @@ Flight::route('POST /reserver', function () {
 
     // R1 : vérifier si le menu existe
     else {
-
+        
         $stmt = $pdo->prepare(
             'SELECT prix FROM menus WHERE code = :code'
         );
@@ -106,7 +106,7 @@ Flight::route('POST /reserver', function () {
             // R2 : vérifier que la date de fin n'est pas avant le début
             elseif ($debut->diff($fin)->format('%r%a') < 0) {
 
-                $message = 'R2 : la date de fin doit être supérieure ou égale à la date de début.';
+                $message = 'R2 : la date de fin doit être superieure ou égale à la date de début.';
                 $type = 'erreur';
 
             }
@@ -114,7 +114,7 @@ Flight::route('POST /reserver', function () {
             // R2 : vérifier que la durée ne dépasse pas 5 jours
             elseif ((int) $debut->diff($fin)->format('%r%a') + 1 > 5) {
 
-                $message = 'R2 : la réservation ne peut pas dépasser 5 jours.';
+                $message = 'R2 : la réservation ne peut pas depasser 5 jours.';
                 $type = 'erreur';
 
             } else {
@@ -173,6 +173,7 @@ Flight::route('POST /reserver', function () {
                         $jour->modify('+1 day');
                     }
 
+                    $montant = calculerMontant( $prix, $couverts, $debut, $fin, $dateJour);
                     // Si aucun jour ne dépasse la capacité, enregistrer la réservation
                     if ($message === null) {
 
@@ -180,15 +181,15 @@ Flight::route('POST /reserver', function () {
                             "INSERT INTO reservations
                             (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
                             VALUES
-                            (:client, :menu, :couverts, :date_debut, :date_fin, 0, 'confirmee', :date_reservation)"
+                            (:client, :menu, :couverts, :date_debut, :date_fin, :montant, 'confirmee', :date_reservation)"
                         );
 
-                        $requete->execute([
-                            ':client' => $client,
+                        $requete->execute([':client' => $client,
                             ':menu' => $menu,
-                            ':couverts' => (int) $couverts,
+                            ':couverts' => $couverts,
                             ':date_debut' => $date_debut,
                             ':date_fin' => $date_fin,
+                            ':montant' => $montant,
                             ':date_reservation' => $dateJour
                         ]);
 
@@ -220,5 +221,39 @@ Flight::route('POST /reserver', function () {
     ]);
 });
 
+// Fonction pour calculer le montant d'une réservation
+function calculerMontant($prix, $couverts, $debut, $fin, $dateJour)
+{
+    // Calculer le nombre de jours de réservation
+    $nombreJours = (int) $debut->diff($fin)->format('%a') + 1;
+
+    // Calculer le nombre total de repas
+    $repas = (int) $couverts * $nombreJours;
+
+    // R5 : calculer le prix de base
+    $montant = $repas * (int) $prix;
+
+    // Calculer l'écart entre la date du jour et le début
+    $jourActuel = DateTime::createFromFormat('!Y-m-d', $dateJour);
+
+    $ecart = (int) $jourActuel->diff($debut)->format('%r%a');
+
+    // R5 : ajouter 10 % si la réservation est express
+    if ($ecart >= 2 && $ecart <= 4) {
+        $majoration = intdiv($montant * 10, 100);
+        $montant = $montant + $majoration;
+    }
+
+    // R6 : retirer 10 % si le nombre de repas est au moins 100
+    if ($repas >= 100) {
+        $remise = intdiv($montant * 10, 100);
+        $montant = $montant - $remise;
+    }
+
+    // R7 : arrondir à la centaine supérieure
+    $montant = intdiv($montant + 99, 100) * 100;
+
+    return $montant;
+}
 
 Flight::start();
