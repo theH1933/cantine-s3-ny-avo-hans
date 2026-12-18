@@ -3,7 +3,7 @@
     "description": "TP S3 : réservation de repas à la cantine Tsara Sakafo (Flight PHP + SQLite)",
     "type": "project",
     "require": {
-        "php": ">=8.1",
+        "php": ">=8.0",
         "flightphp/core": "^3.0"
     },
     "autoload": {
